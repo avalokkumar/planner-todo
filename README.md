@@ -6,6 +6,10 @@ Everything runs in your browser. Nothing goes to a server. Your data is yours.
 
 ---
 
+<img width="1615" height="908" alt="image" src="https://github.com/user-attachments/assets/f02af7d2-3b66-4049-a019-6beec490bba1" />
+
+---
+
 ## Contents
 
 - [What it is](#what-it-is)
