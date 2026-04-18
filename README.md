@@ -1,6 +1,6 @@
 # Atlas — A Quiet Routine
 
-A single-page, offline-first career growth & routine planner designed for a senior software engineer who wants to stay relevant in the AI era without burning out.
+A single-page, offline-first career growth & routine planner designed for a senior software engineer.
 
 Everything runs in your browser. Nothing goes to a server. Your data is yours.
 
