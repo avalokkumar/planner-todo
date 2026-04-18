@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Atlas — A Quiet Routine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F0E6;
+    --paper-2: #EDE6D6;
+    --paper-3: #E3D9C3;
+    --ink: #1F1B16;
+    --ink-2: #3D372F;
+    --ink-3: #6B6256;
+    --ink-4: #A59A8A;
+    --sage: #5B7A52;
+    --sage-2: #3E5837;
+    --sage-3: #E2EADE;
+    --rust: #B35A3A;
+    --line: rgba(31, 27, 22, 0.12);
+    --line-2: rgba(31, 27, 22, 0.22);
+    --tag-work-bg: #F0E6D8;   --tag-work-fg: #7A5B30;
+    --tag-growth-bg: #E6E3F0; --tag-growth-fg: #4A4075;
+    --tag-family-bg: #F5DEE0; --tag-family-fg: #8A3D4A;
+    --tag-self-bg: #E0E4ED;   --tag-self-fg: #3D4E6B;
+    --tag-peace-bg: #E8DDE0;  --tag-peace-fg: #6B3F48;
+    --panel-bg: rgba(255,253,247,0.5);
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Work Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  html[data-theme="dark"] {
+    --paper: #17140F;
+    --paper-2: #1F1B15;
+    --paper-3: #2A241C;
+    --ink: #F0E9DC;
+    --ink-2: #D8CFBD;
+    --ink-3: #9E9584;
+    --ink-4: #605A4E;
+    --sage: #8CA882;
+    --sage-2: #AEC6A4;
+    --sage-3: #2A3826;
+    --rust: #D17A5A;
+    --line: rgba(240, 233, 220, 0.10);
+    --line-2: rgba(240, 233, 220, 0.20);
+    --tag-work-bg: #3B2F1D;   --tag-work-fg: #E3C58F;
+    --tag-growth-bg: #2E2B3F; --tag-growth-fg: #BFB7DE;
+    --tag-family-bg: #3C2228; --tag-family-fg: #E8B3BA;
+    --tag-self-bg: #1F2735;   --tag-self-fg: #B6C2D6;
+    --tag-peace-bg: #352328;  --tag-peace-fg: #D6B5BC;
+    --panel-bg: rgba(240, 233, 220, 0.03);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-weight: 400; -webkit-font-smoothing: antialiased; transition: background-color .3s ease, color .3s ease; }
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(91,122,82,0.06), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(179,90,58,0.04), transparent 40%);
+    min-height: 100vh;
+  }
+  html[data-theme="dark"] body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(140,168,130,0.05), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(209,122,90,0.04), transparent 40%);
+  }
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* Layout */
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+  @media (max-width: 820px) { .app { padding: 24px 20px 60px; } }
+
+  header.masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+  }
+  .masthead .brand {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, 6vw, 68px);
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    font-style: italic;
+  }
+  .masthead .brand em { font-style: normal; color: var(--sage-2); }
+  .masthead .sub {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+  .meta-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+  }
+  .meta-strip .today { color: var(--ink); font-size: 13px; }
+  .storage-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border: 1px solid var(--line-2);
+    border-radius: 100px; font-size: 10px;
+  }
+  .storage-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+  .storage-badge.offline .dot { background: var(--ink-4); }
+
+  /* Theme toggle */
+  .theme-toggle {
+    background: transparent;
+    border: 1px solid var(--line-2);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--ink-2);
+    font-family: var(--serif);
+    font-size: 15px;
+    transition: all .25s ease;
+    margin-top: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-toggle:hover { background: var(--paper-2); border-color: var(--ink-3); color: var(--ink); transform: rotate(-15deg); }
+  .theme-toggle .moon, .theme-toggle .sun { position: absolute; transition: all .3s ease; }
+  html[data-theme="dark"] .theme-toggle .sun { opacity: 1; transform: translateY(0) rotate(0); }
+  html[data-theme="dark"] .theme-toggle .moon { opacity: 0; transform: translateY(-20px) rotate(90deg); }
+  html:not([data-theme="dark"]) .theme-toggle .moon { opacity: 1; transform: translateY(0) rotate(0); }
+  html:not([data-theme="dark"]) .theme-toggle .sun { opacity: 0; transform: translateY(20px) rotate(-90deg); }
+
+  /* Tabs */
+  nav.tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button {
+    background: none; border: none; padding: 14px 22px 16px;
+    font-family: var(--serif); font-size: 17px; font-weight: 400;
+    color: var(--ink-3); position: relative;
+    white-space: nowrap; letter-spacing: -0.01em;
+    transition: color .2s;
+  }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button.active { color: var(--ink); font-weight: 500; }
+  nav.tabs button.active::after {
+    content: ''; position: absolute; left: 22px; right: 22px; bottom: -1px;
+    height: 2px; background: var(--sage-2);
+  }
+  nav.tabs button .num {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--ink-4); margin-right: 8px;
+    font-weight: 400;
+  }
+
+  /* Views */
+  .view { display: none; animation: fadein .3s ease; }
+  .view.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Day view */
+  .day-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: flex-end;
+    margin-bottom: 24px;
+  }
+  .day-title {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .day-title .date {
+    color: var(--sage-2);
+    font-style: italic;
+  }
+  .day-nav { display: flex; gap: 4px; }
+  .icon-btn {
+    background: transparent;
+    border: 1px solid var(--line-2);
+    width: 34px; height: 34px;
+    border-radius: 6px;
+    color: var(--ink-2);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .icon-btn:hover { background: var(--paper-2); border-color: var(--ink-3); }
+  .icon-btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .icon-btn.primary:hover { background: var(--sage-2); border-color: var(--sage-2); }
+
+  .day-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 48px;
+  }
+  @media (max-width: 980px) { .day-layout { grid-template-columns: 1fr; gap: 32px; } }
+
+  /* Timeline */
+  .timeline { position: relative; }
+  .block {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: flex-start;
+    transition: background .2s;
+  }
+  .block:hover { background: var(--panel-bg); }
+  .block:last-child { border-bottom: none; }
+  .block.now {
+    background: linear-gradient(90deg, rgba(91,122,82,0.08), transparent 60%);
+    border-left: 3px solid var(--sage-2);
+    padding-left: 12px;
+    margin-left: -15px;
+  }
+  .block.done { opacity: 0.5; }
+  .block.done .block-body .label { text-decoration: line-through; text-decoration-color: var(--ink-4); }
+
+  .block-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    padding-top: 2px;
+    letter-spacing: 0.05em;
+  }
+  .block-time .dur { color: var(--ink-4); display: block; font-size: 10px; margin-top: 4px; }
+
+  .block-body { min-width: 0; }
+  .block-body .label {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .block-body .label input {
+    background: transparent; border: none; outline: none;
+    font: inherit; color: inherit; width: 100%;
+    border-bottom: 1px dashed var(--sage);
+  }
+  .block-body .tagline {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .block-body .tagline input {
+    background: transparent; border: none; outline: none;
+    font: inherit; color: inherit; width: 100%;
+    border-bottom: 1px dashed var(--line-2);
+    padding: 2px 0;
+  }
+
+  .block-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    color: var(--ink-3);
+    background: var(--paper-2);
+  }
+  .tag.health { background: var(--sage-3); color: var(--sage-2); }
+  .tag.growth { background: var(--tag-growth-bg); color: var(--tag-growth-fg); }
+  .tag.work { background: var(--tag-work-bg); color: var(--tag-work-fg); }
+  .tag.family { background: var(--tag-family-bg); color: var(--tag-family-fg); }
+  .tag.self { background: var(--tag-self-bg); color: var(--tag-self-fg); }
+  .tag.peace { background: var(--tag-peace-bg); color: var(--tag-peace-fg); }
+
+  .block-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .block:hover .block-actions { opacity: 1; }
+  .block-check {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--ink-4);
+    border-radius: 50%;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .block-check:hover { border-color: var(--sage-2); }
+  .block-check.checked { background: var(--sage-2); border-color: var(--sage-2); color: var(--paper); }
+  .block-check.checked::after { content: '✓'; font-size: 11px; font-weight: 600; }
+  .block-del {
+    background: transparent; border: none;
+    color: var(--ink-4); font-size: 16px; line-height: 1;
+    padding: 4px 6px; border-radius: 4px;
+  }
+  .block-del:hover { color: var(--rust); background: rgba(179,90,58,0.08); }
+
+  .add-block-wrap { padding: 20px 0; }
+  .add-block-btn {
+    background: transparent;
+    border: 1px dashed var(--line-2);
+    padding: 14px 20px;
+    width: 100%;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-3);
+    border-radius: 4px;
+    transition: all .2s;
+  }
+  .add-block-btn:hover { border-color: var(--sage); color: var(--sage-2); background: var(--sage-3); }
+
+  /* Sidebar */
+  aside.daybar { display: flex; flex-direction: column; gap: 28px; }
+  .panel { border: 1px solid var(--line); padding: 20px; border-radius: 6px; background: var(--panel-bg); }
+  .panel h4 {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .stat .val {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .stat .val.accent { color: var(--sage-2); font-style: italic; }
+  .stat-bar-wrap { height: 3px; background: var(--paper-3); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .stat-bar { height: 100%; background: var(--sage-2); transition: width .3s; }
+
+  .intention {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+  .intention textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    resize: none;
+    font: inherit;
+    color: inherit;
+    outline: none;
+    min-height: 80px;
+    font-style: italic;
+  }
+  .intention textarea::placeholder { color: var(--ink-4); font-style: italic; }
+
+  /* Weekly view */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .week-day {
+    background: var(--paper);
+    padding: 16px 12px;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background .2s;
+  }
+  .week-day:hover { background: var(--paper-2); }
+  .week-day.today { background: var(--sage-3); }
+  .week-day.weekend { background: var(--paper-2); }
+  .week-day.today.weekend { background: var(--sage-3); }
+  .week-day-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .week-day-name {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--ink-3);
+  }
+  .week-day-date {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .week-day.today .week-day-date { color: var(--sage-2); font-style: italic; }
+  .week-anchor {
+    font-family: var(--serif); font-size: 13px;
+    color: var(--ink-2); line-height: 1.4;
+    padding: 4px 0;
+    border-top: 1px solid var(--line);
+  }
+  .week-anchor:first-of-type { border-top: none; }
+  .week-anchor .anchor-tag {
+    font-family: var(--mono); font-size: 9px;
+    color: var(--ink-4); text-transform: uppercase;
+    letter-spacing: 0.1em; display: block;
+  }
+
+  /* Monthly view */
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .month-cell {
+    background: var(--paper);
+    padding: 10px;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .month-cell.other { background: var(--paper-2); color: var(--ink-4); }
+  .month-cell.today { background: var(--sage-3); }
+  .month-cell-num { font-family: var(--serif); font-size: 15px; color: var(--ink); font-weight: 500; }
+  .month-cell.today .month-cell-num { color: var(--sage-2); font-style: italic; }
+  .month-cell-dot { display: flex; gap: 3px; margin-top: auto; }
+  .month-cell-dot span { width: 5px; height: 5px; border-radius: 50%; background: var(--sage); opacity: 0.5; }
+  .month-head { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 8px; }
+  .month-head span {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--ink-3); text-align: center; padding: 8px 0;
+  }
+
+  /* Goals list */
+  .goals-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 48px;
+    align-items: flex-start;
+  }
+  @media (max-width: 900px) { .goals-layout { grid-template-columns: 1fr; gap: 24px; } }
+  .goals-side { position: sticky; top: 20px; }
+  .goal-group { margin-bottom: 32px; }
+  .goal-group h5 {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .goal-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .goal-item:last-child { border-bottom: none; }
+  .goal-item .block-check { margin-top: 2px; }
+  .goal-item .goal-label {
+    font-family: var(--serif); font-size: 16px; line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .goal-item .goal-label input {
+    background: transparent; border: none; outline: none;
+    width: 100%; font: inherit; color: inherit;
+    border-bottom: 1px dashed var(--line-2);
+  }
+  .goal-item.done .goal-label { text-decoration: line-through; color: var(--ink-4); }
+  .goal-add {
+    padding: 12px 0;
+    font-family: var(--serif); font-style: italic;
+    font-size: 14px; color: var(--ink-3);
+    background: transparent; border: none; border-top: 1px dashed var(--line);
+    width: 100%; text-align: left;
+  }
+  .goal-add:hover { color: var(--sage-2); }
+
+  /* Settings */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+  }
+  .setting-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 24px;
+  }
+  .setting-card h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .setting-card p {
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .setting-card .actions {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .btn {
+    background: var(--ink); color: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 10px 16px; border-radius: 4px;
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: all .2s;
+  }
+  .btn:hover { background: var(--sage-2); border-color: var(--sage-2); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--paper-2); color: var(--ink); }
+  .btn.danger { background: transparent; color: var(--rust); border-color: var(--rust); }
+  .btn.danger:hover { background: var(--rust); color: var(--paper); }
+
+  /* Scoped export grid */
+  .export-scope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 4px 0 20px;
+  }
+  .export-scope {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px 14px;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color .2s, background .2s;
+  }
+  .export-scope:hover { border-color: var(--sage); background: var(--panel-bg); }
+  .export-scope-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+  }
+  .export-scope-meta {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    min-height: 20px;
+  }
+  .export-scope .btn { margin-top: auto; font-size: 12px; padding: 8px 12px; }
+  .export-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+  }
+  .import-hint {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-style: italic;
+    margin-top: 12px;
+    font-family: var(--serif);
+  }
+
+  .scope-picker {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    outline: none;
+    margin-bottom: 2px;
+  }
+  .scope-picker:focus { border-color: var(--sage); }
+  html[data-theme="dark"] .scope-picker::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+
+  /* Import modal content */
+  .import-modal { max-width: 560px; }
+  .import-summary {
+    background: var(--panel-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .import-summary strong { font-weight: 500; color: var(--ink); }
+  .import-summary .mono { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .import-item-list {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    background: var(--paper);
+  }
+  .import-section-head {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-3);
+    padding: 10px 14px 6px;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+  }
+  .import-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .import-item:last-child { border-bottom: none; }
+  .import-item:hover { background: var(--panel-bg); }
+  .import-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--sage-2);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .import-item .item-key {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+    min-width: 90px;
+  }
+  .import-item .item-label { flex: 1; }
+  .import-item .item-exists {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--rust);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .import-select-row {
+    display: flex;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .import-select-row button {
+    background: transparent;
+    border: none;
+    color: var(--sage-2);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .import-select-row button:hover { text-decoration: underline; }
+  .import-modal .modal-actions .merge-note {
+    flex: 1;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-family: var(--serif);
+    font-style: italic;
+    align-self: center;
+  }
+
+  /* Quick export button in view headers */
+  .quick-export {
+    background: transparent;
+    border: 1px solid var(--line-2);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    padding: 6px 12px;
+    border-radius: 100px;
+    transition: all .2s;
+    margin-right: 4px;
+  }
+  .quick-export:hover { background: var(--sage-3); color: var(--sage-2); border-color: var(--sage); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(31,27,22,0.4);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 32px;
+    max-width: 480px;
+    width: 100%;
+    border: 1px solid var(--line-2);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+  .modal h3 { font-family: var(--serif); font-size: 24px; margin-bottom: 20px; font-weight: 500; letter-spacing: -0.02em; }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--ink-3); margin-bottom: 6px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--sans); font-size: 14px;
+    color: var(--ink); outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--sage); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--ink); color: var(--paper);
+    padding: 12px 20px; border-radius: 100px;
+    font-size: 13px; z-index: 200;
+    transition: transform .3s;
+    font-family: var(--mono); letter-spacing: 0.05em;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Footer */
+  footer.foot {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--ink-4);
+  }
+  footer.foot em { font-family: var(--serif); text-transform: none; font-style: italic; letter-spacing: 0; color: var(--ink-3); font-size: 13px; }
+
+  /* Empty state */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    font-family: var(--serif); font-style: italic;
+    color: var(--ink-3); font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div>
+    <h1 class="brand">Atlas <em>—</em> a quiet routine</h1>
+    <div class="sub">Personalized rhythm · Chennai · IST</div>
+  </div>
+  <div class="meta-strip">
+    <span id="todayDate" class="today">—</span>
+    <span id="weekNum">—</span>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span id="storageBadge" class="storage-badge"><span class="dot"></span><span>IndexedDB</span></span>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle dark theme">
+        <span class="moon">◐</span>
+        <span class="sun">☀</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs" id="tabs">
+  <button data-tab="day" class="active"><span class="num">01</span>Today</button>
+  <button data-tab="week"><span class="num">02</span>This Week</button>
+  <button data-tab="month"><span class="num">03</span>This Month</button>
+  <button data-tab="year"><span class="num">04</span>The Year</button>
+  <button data-tab="settings"><span class="num">05</span>Settings</button>
+</nav>
+
+<!-- DAY VIEW -->
+<section id="view-day" class="view active">
+  <div class="day-head">
+    <div>
+      <div class="day-title" id="dayTitle">A new day <span class="date">begins.</span></div>
+      <div style="margin-top: 6px; font-size: 13px; color: var(--ink-3); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase;" id="daySubtitle">—</div>
+    </div>
+    <div class="day-nav">
+      <button class="quick-export" onclick="exportScope('day')" title="Export this day as JSON">↓ JSON</button>
+      <button class="icon-btn" onclick="shiftDay(-1)" title="Previous day">‹</button>
+      <button class="icon-btn" onclick="goToday()" title="Today">◆</button>
+      <button class="icon-btn" onclick="shiftDay(1)" title="Next day">›</button>
+      <button class="icon-btn primary" onclick="openAddModal()" title="Add time block">+</button>
+    </div>
+  </div>
+
+  <div class="day-layout">
+    <div>
+      <div class="timeline" id="timeline"></div>
+      <div class="add-block-wrap">
+        <button class="add-block-btn" onclick="openAddModal()">+ add a new block to this day</button>
+      </div>
+    </div>
+
+    <aside class="daybar">
+      <div class="panel">
+        <h4>Intention for today</h4>
+        <div class="intention">
+          <textarea id="intentionText" placeholder="What matters most today?" oninput="saveIntention()"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>Today's Shape</h4>
+        <div class="stat"><span>Completion</span><span class="val accent" id="statComplete">0%</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar" id="statBar" style="width:0%"></div></div>
+        <div style="height: 12px;"></div>
+        <div class="stat"><span>Health & peace</span><span class="val" id="statHealth">0h</span></div>
+        <div class="stat"><span>Deep work</span><span class="val" id="statDeep">0h</span></div>
+        <div class="stat"><span>Growth (skills)</span><span class="val" id="statGrowth">0h</span></div>
+        <div class="stat"><span>Self & family</span><span class="val" id="statSelf">0h</span></div>
+      </div>
+
+      <div class="panel">
+        <h4>Three small rituals</h4>
+        <div style="font-family: var(--serif); font-size: 14px; line-height: 1.7; color: var(--ink-2);">
+          <div>· 10 min walk after lunch</div>
+          <div>· phone down after 10 pm</div>
+          <div>· one deep breath before meetings</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- WEEK VIEW -->
+<section id="view-week" class="view">
+  <div class="day-head">
+    <div>
+      <div class="day-title" id="weekTitle">This week</div>
+      <div style="margin-top: 6px; font-size: 13px; color: var(--ink-3); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase;" id="weekSubtitle">—</div>
+    </div>
+    <div class="day-nav">
+      <button class="quick-export" onclick="exportScope('week')" title="Export this week as JSON">↓ JSON</button>
+      <button class="icon-btn" onclick="shiftWeek(-1)">‹</button>
+      <button class="icon-btn" onclick="goThisWeek()">◆</button>
+      <button class="icon-btn" onclick="shiftWeek(1)">›</button>
+    </div>
+  </div>
+
+  <div class="week-grid" id="weekGrid"></div>
+
+  <div class="goals-layout" style="grid-template-columns: 1fr;">
+    <div>
+      <div class="goal-group">
+        <h5>weekly intentions · edit freely</h5>
+        <div id="weekGoals"></div>
+        <button class="goal-add" onclick="addGoal('week')">+ add weekly intention</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MONTH VIEW -->
+<section id="view-month" class="view">
+  <div class="day-head">
+    <div>
+      <div class="day-title" id="monthTitle">—</div>
+      <div style="margin-top: 6px; font-size: 13px; color: var(--ink-3); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase;">Monthly theme & focus</div>
+    </div>
+    <div class="day-nav">
+      <button class="quick-export" onclick="exportScope('month')" title="Export this month as JSON">↓ JSON</button>
+      <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
+      <button class="icon-btn" onclick="goThisMonth()">◆</button>
+      <button class="icon-btn" onclick="shiftMonth(1)">›</button>
+    </div>
+  </div>
+
+  <div class="goals-layout">
+    <div class="goals-side">
+      <div class="month-head">
+        <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+      </div>
+      <div class="month-grid" id="monthGrid"></div>
+    </div>
+    <div>
+      <div class="goal-group">
+        <h5>Monthly theme</h5>
+        <div style="padding: 12px 0; font-family: var(--serif); font-size: 22px; font-style: italic; color: var(--sage-2); line-height: 1.4; letter-spacing: -0.01em;">
+          <textarea id="monthTheme" style="width: 100%; background: transparent; border: none; resize: none; font: inherit; color: inherit; outline: none; font-style: italic;" rows="2" placeholder="What is this month about?" oninput="saveMonthTheme()"></textarea>
+        </div>
+      </div>
+      <div class="goal-group">
+        <h5>Monthly intentions</h5>
+        <div id="monthGoals"></div>
+        <button class="goal-add" onclick="addGoal('month')">+ add monthly intention</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- YEAR VIEW -->
+<section id="view-year" class="view">
+  <div class="day-head">
+    <div>
+      <div class="day-title" id="yearTitle">—</div>
+      <div style="margin-top: 6px; font-size: 13px; color: var(--ink-3); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase;">The long horizon</div>
+    </div>
+    <div class="day-nav">
+      <button class="quick-export" onclick="exportScope('year')" title="Export this year as JSON">↓ JSON</button>
+    </div>
+  </div>
+
+  <div class="goals-layout">
+    <div>
+      <div class="goal-group">
+        <h5>annual theme</h5>
+        <div style="padding: 12px 0;">
+          <textarea id="yearTheme" style="width: 100%; background: transparent; border: none; resize: none; font-family: var(--serif); font-size: 28px; font-style: italic; color: var(--sage-2); outline: none; line-height: 1.3; letter-spacing: -0.02em;" rows="3" placeholder="The north star for this year..." oninput="saveYearTheme()"></textarea>
+        </div>
+      </div>
+      <div class="goal-group">
+        <h5>pillar: health & energy</h5>
+        <div id="yearHealthGoals"></div>
+        <button class="goal-add" onclick="addGoal('year-health')">+ add</button>
+      </div>
+      <div class="goal-group">
+        <h5>pillar: balance</h5>
+        <div id="yearBalanceGoals"></div>
+        <button class="goal-add" onclick="addGoal('year-balance')">+ add</button>
+      </div>
+    </div>
+    <div>
+      <div class="goal-group">
+        <h5>pillar: AI & skills</h5>
+        <div id="yearGrowthGoals"></div>
+        <button class="goal-add" onclick="addGoal('year-growth')">+ add</button>
+      </div>
+      <div class="goal-group">
+        <h5>pillar: visibility & voice</h5>
+        <div id="yearVisibilityGoals"></div>
+        <button class="goal-add" onclick="addGoal('year-visibility')">+ add</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS VIEW -->
+<section id="view-settings" class="view">
+  <div class="day-head">
+    <div>
+      <div class="day-title">Settings &amp; <span class="date">data.</span></div>
+      <div style="margin-top: 6px; font-size: 13px; color: var(--ink-3); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase;">Storage, sync, and shape</div>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+    <div class="setting-card">
+      <h3>Folder sync</h3>
+      <p>Pick a folder on your computer. The app will save daily JSON files in <code style="font-family: var(--mono); font-size: 11px; background: var(--paper-2); padding: 1px 5px; border-radius: 3px;">YYYY/MM/DD.json</code> format there, in addition to the browser. Chromium browsers only.</p>
+      <div class="actions">
+        <button class="btn" onclick="pickFolder()">Choose folder</button>
+        <button class="btn ghost" onclick="syncNow()">Sync current state now</button>
+        <div id="folderStatus" style="font-size: 12px; color: var(--ink-3); margin-top: 6px; font-family: var(--mono);"></div>
+      </div>
+    </div>
+
+    <div class="setting-card" style="grid-column: 1 / -1;">
+      <h3>Export &amp; import</h3>
+      <p>Export any scope as JSON — pick any date, week, month, or year to export. All files use timestamped names like <code style="font-family: var(--mono); font-size: 11px; background: var(--paper-2); padding: 1px 5px; border-radius: 3px;">atlas-day-2026-04-18_2026-04-18T18-30-00.json</code>. Import auto-detects scope and lets you choose what to bring in.</p>
+
+      <div class="export-scope-grid">
+        <div class="export-scope">
+          <div class="export-scope-label">Daily</div>
+          <div class="export-scope-meta" id="exportDayMeta">—</div>
+          <input type="date" id="exportDayPicker" class="scope-picker">
+          <button class="btn" onclick="exportScopeFromPicker('day')">Export day</button>
+        </div>
+        <div class="export-scope">
+          <div class="export-scope-label">Weekly</div>
+          <div class="export-scope-meta" id="exportWeekMeta">—</div>
+          <input type="week" id="exportWeekPicker" class="scope-picker">
+          <button class="btn" onclick="exportScopeFromPicker('week')">Export week</button>
+        </div>
+        <div class="export-scope">
+          <div class="export-scope-label">Monthly</div>
+          <div class="export-scope-meta" id="exportMonthMeta">—</div>
+          <input type="month" id="exportMonthPicker" class="scope-picker">
+          <button class="btn" onclick="exportScopeFromPicker('month')">Export month</button>
+        </div>
+        <div class="export-scope">
+          <div class="export-scope-label">Annual</div>
+          <div class="export-scope-meta" id="exportYearMeta">—</div>
+          <input type="number" id="exportYearPicker" class="scope-picker" min="2020" max="2100" step="1">
+          <button class="btn" onclick="exportScopeFromPicker('year')">Export year</button>
+        </div>
+      </div>
+
+      <div class="export-actions-row">
+        <button class="btn" onclick="exportScope('all')">Export full backup</button>
+        <button class="btn ghost" onclick="openImportPicker()">Import JSON file…</button>
+        <input type="file" id="importFile" style="display:none" accept=".json,application/json" onchange="handleImportFile(event)">
+      </div>
+      <div class="import-hint">After selecting a file to import, you'll see what's in it and choose exactly which days/weeks/months/years to bring in.</div>
+    </div>
+
+    <div class="setting-card">
+      <h3>Defaults</h3>
+      <p>Your default weekday and weekend templates. Edit these once to reshape every new day generated by the app.</p>
+      <div class="actions">
+        <button class="btn ghost" onclick="editTemplate('weekday')">Edit weekday template</button>
+        <button class="btn ghost" onclick="editTemplate('weekend')">Edit weekend template</button>
+        <button class="btn ghost" onclick="applyTemplateToToday()">Reset today to template</button>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <h3>Reset</h3>
+      <p>Remove all local data and start fresh. This action cannot be undone — export a backup first if you want to keep your history.</p>
+      <div class="actions">
+        <button class="btn danger" onclick="resetAll()">Reset everything</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Atlas · v1.0</span>
+    <em>"We are what we repeatedly do."</em>
+    <span id="storageDebug">—</span>
+  </footer>
+</section>
+
+</div>
+
+<!-- ADD / EDIT BLOCK MODAL -->
+<div class="modal-overlay" id="blockModal">
+  <div class="modal">
+    <h3 id="modalTitle">Add time block</h3>
+    <div class="field-row">
+      <div class="field">
+        <label>Start</label>
+        <input type="time" id="blockStart" value="06:00">
+      </div>
+      <div class="field">
+        <label>End</label>
+        <input type="time" id="blockEnd" value="06:30">
+      </div>
+    </div>
+    <div class="field">
+      <label>What</label>
+      <input type="text" id="blockLabel" placeholder="e.g., Deep work on RAG project">
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <input type="text" id="blockNote" placeholder="e.g., no meetings, phone in drawer">
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select id="blockCategory">
+        <option value="health">Health & energy</option>
+        <option value="peace">Mental peace</option>
+        <option value="work">Work</option>
+        <option value="growth">Growth / skills</option>
+        <option value="family">Family</option>
+        <option value="self">Self / rest</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveBlock()">Save block</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT PREVIEW MODAL -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal import-modal">
+    <h3>Review import</h3>
+    <div class="import-summary" id="importSummary">—</div>
+    <div class="import-item-list" id="importItemList"></div>
+    <div class="modal-actions">
+      <span class="merge-note">Selected items will overwrite any existing entries with the same key.</span>
+      <button class="btn ghost" onclick="closeImportModal()">Cancel</button>
+      <button class="btn" onclick="confirmImport()">Import selected</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================================
+   ATLAS — Quiet Routine Planner
+   Storage: IndexedDB (primary) + File System Access API (optional sync)
+   ========================================================================= */
+
+// ---------- IndexedDB Layer ----------
+const DB_NAME = 'atlas-routine';
+const DB_VERSION = 1;
+const STORES = ['days', 'weeks', 'months', 'years', 'meta', 'templates'];
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e);
+  });
+}
+function dbPut(store, key, value) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, 'readwrite');
+    const r = t.objectStore(store).put(value, key);
+    r.onsuccess = () => res();
+    r.onerror = e => rej(e);
+  });
+}
+function dbGet(store, key) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, 'readonly');
+    const r = t.objectStore(store).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = e => rej(e);
+  });
+}
+function dbAll(store) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, 'readonly');
+    const s = t.objectStore(store);
+    const out = {};
+    const r = s.openCursor();
+    r.onsuccess = e => {
+      const c = e.target.result;
+      if (c) { out[c.key] = c.value; c.continue(); }
+      else res(out);
+    };
+    r.onerror = e => rej(e);
+  });
+}
+function dbClear(store) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, 'readwrite');
+    const r = t.objectStore(store).clear();
+    r.onsuccess = () => res();
+    r.onerror = e => rej(e);
+  });
+}
+
+// ---------- File System Access (optional sync) ----------
+let rootDirHandle = null;
+
+async function pickFolder() {
+  try {
+    if (!window.showDirectoryPicker) {
+      toast('Your browser does not support folder sync. Use export instead.');
+      return;
+    }
+    rootDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    // Persist handle reference (name only; actual handle requires permissions on reload)
+    await dbPut('meta', 'rootFolderName', rootDirHandle.name);
+    document.getElementById('folderStatus').textContent = 'Linked: ' + rootDirHandle.name;
+    updateStorageBadge();
+    toast('Folder linked.');
+    await syncNow();
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Could not link folder.');
+  }
+}
+
+async function ensureDir(root, path) {
+  const parts = path.split('/').filter(Boolean);
+  let cur = root;
+  for (const p of parts) cur = await cur.getDirectoryHandle(p, { create: true });
+  return cur;
+}
+async function writeFile(dir, name, content) {
+  const f = await dir.getFileHandle(name, { create: true });
+  const w = await f.createWritable();
+  await w.write(content);
+  await w.close();
+}
+async function syncDayToFolder(dateKey, dayData) {
+  if (!rootDirHandle) return;
+  try {
+    const [y, m, d] = dateKey.split('-');
+    const dir = await ensureDir(rootDirHandle, `${y}/${m}`);
+    await writeFile(dir, `${d}.json`, JSON.stringify(dayData, null, 2));
+  } catch (e) { console.warn('sync fail', e); }
+}
+async function syncMetaToFolder() {
+  if (!rootDirHandle) return;
+  try {
+    const dump = await buildFullExport();
+    await writeFile(rootDirHandle, 'atlas-index.json', JSON.stringify(dump, null, 2));
+  } catch (e) { console.warn('meta sync fail', e); }
+}
+async function syncNow() {
+  if (!rootDirHandle) { toast('Link a folder first.'); return; }
+  const days = await dbAll('days');
+  let n = 0;
+  for (const [k, v] of Object.entries(days)) { await syncDayToFolder(k, v); n++; }
+  await syncMetaToFolder();
+  toast(`Synced ${n} day(s) to disk.`);
+}
+
+function updateStorageBadge() {
+  const el = document.getElementById('storageBadge');
+  if (rootDirHandle) {
+    el.innerHTML = '<span class="dot"></span><span>Synced · ' + rootDirHandle.name + '</span>';
+    el.classList.remove('offline');
+  } else {
+    el.innerHTML = '<span class="dot"></span><span>IndexedDB</span>';
+    el.classList.remove('offline');
+  }
+}
+
+// ---------- Default templates (personalized for remote/hybrid senior SWE, Chennai IST) ----------
+const DEFAULT_WEEKDAY = [
+  { start: '06:00', end: '06:20', label: 'Wake · hydrate · no phone',    note: 'Warm water, open the window, 2 min of nothing', cat: 'peace' },
+  { start: '06:20', end: '06:50', label: 'Movement — yoga or walk',      note: 'Outside if possible, calm pace', cat: 'health' },
+  { start: '06:50', end: '07:10', label: 'Meditation · 15 min',          note: 'Mindfulness or breath awareness', cat: 'peace' },
+  { start: '07:10', end: '08:00', label: 'Shower · breakfast · family',  note: 'Sit down to eat, no screens', cat: 'family' },
+  { start: '08:00', end: '09:00', label: 'Deep work · AI skills block',  note: 'RAG / agents / LLM APIs — the growth plan', cat: 'growth' },
+  { start: '09:00', end: '09:30', label: 'Inbox & day planning',         note: 'Review calendar, pick top 3 tasks', cat: 'work' },
+  { start: '09:30', end: '12:30', label: 'Deep work — primary project',  note: 'Phone in drawer, focus mode on', cat: 'work' },
+  { start: '12:30', end: '13:30', label: 'Lunch · walk · no screens',    note: '10 min walk after — even indoors', cat: 'health' },
+  { start: '13:30', end: '15:00', label: 'Meetings / collaboration',     note: 'Batched. Decline low-value ones.', cat: 'work' },
+  { start: '15:00', end: '15:15', label: 'Pause · stretch · water',      note: 'Eyes off screen, 3 deep breaths', cat: 'peace' },
+  { start: '15:15', end: '17:00', label: 'Deep work — code / reviews',   note: 'Build, ship, review PRs', cat: 'work' },
+  { start: '17:00', end: '17:30', label: 'Wrap · end-of-day note',       note: 'What moved? What is tomorrow\'s top task?', cat: 'work' },
+  { start: '17:30', end: '18:30', label: 'Exercise — strength or run',   note: 'Non-negotiable. Health is pillar #1.', cat: 'health' },
+  { start: '18:30', end: '19:30', label: 'Shower · family time',         note: 'Be fully here', cat: 'family' },
+  { start: '19:30', end: '20:30', label: 'Dinner with family',           note: 'No phones at the table', cat: 'family' },
+  { start: '20:30', end: '21:30', label: 'Growth — learn or build',      note: 'Course, reading, side project — 3×/week', cat: 'growth' },
+  { start: '21:30', end: '22:00', label: 'Journal · gratitude · plan',   note: '3 lines. What went well? What did I learn?', cat: 'peace' },
+  { start: '22:00', end: '23:00', label: 'Digital detox · read',         note: 'Paper book. Phone outside bedroom.', cat: 'self' },
+  { start: '23:00', end: '23:59', label: 'Wind down → sleep',            note: 'Lights low, stretch, breathe', cat: 'self' }
+];
+
+const DEFAULT_WEEKEND = [
+  { start: '07:00', end: '07:30', label: 'Slow wake · no phone',         note: 'Earn the slower start', cat: 'peace' },
+  { start: '07:30', end: '08:30', label: 'Long walk or outdoor run',     note: 'Sunlight, pace, breath', cat: 'health' },
+  { start: '08:30', end: '09:30', label: 'Breakfast + family time',      note: 'Unhurried', cat: 'family' },
+  { start: '09:30', end: '11:30', label: 'Side project / building',      note: 'One focused session on AI portfolio work', cat: 'growth' },
+  { start: '11:30', end: '13:00', label: 'Open block — family or errands', note: 'Whatever life needs', cat: 'family' },
+  { start: '13:00', end: '14:00', label: 'Lunch',                        note: '', cat: 'family' },
+  { start: '14:00', end: '16:00', label: 'Rest · read · unstructured',   note: 'This is the whole point', cat: 'self' },
+  { start: '16:00', end: '18:00', label: 'Weekend commitments',          note: 'Family plans, social, errands — flexible', cat: 'family' },
+  { start: '18:00', end: '19:00', label: 'Walk or gentle exercise',      note: 'Movement, not intensity', cat: 'health' },
+  { start: '19:00', end: '20:30', label: 'Dinner + family',              note: '', cat: 'family' },
+  { start: '20:30', end: '22:00', label: 'Reflect + plan next week',     note: 'Sun: weekly review ritual', cat: 'peace' },
+  { start: '22:00', end: '23:30', label: 'Read · wind down · sleep',     note: '', cat: 'self' }
+];
+
+const DEFAULT_WEEKLY_GOALS = [
+  'One full day with no evening screens',
+  'Ship or commit something from the AI growth plan',
+  '3 strength / 2 cardio sessions',
+  'One meaningful conversation with family / friends',
+  'Sunday: 30-min weekly review'
+];
+
+const DEFAULT_MONTHLY_GOALS = [
+  'Complete one milestone from the 6-month roadmap',
+  'Write one internal or public technical note',
+  'Take one full digital detox day',
+  'One health metric tracked (sleep, walks, steps)'
+];
+
+const DEFAULT_YEAR = {
+  theme: 'Stay calm, stay curious, stay healthy — and let compounding do the rest.',
+  health: [
+    'Average 7.5 hours of sleep',
+    'Exercise 4+ times per week, year-round',
+    'Annual full health check-up done',
+    'One activity that is pure joy (not optimization)'
+  ],
+  balance: [
+    'Protected family time every weekday evening',
+    'Two digital-detox weekends per quarter',
+    'One vacation / real break per half year',
+    'Say "no" to at least one big thing quarterly'
+  ],
+  growth: [
+    'Ship 3 AI-powered projects (RAG, agent, something novel)',
+    'Progress to Staff-level scope & clarity',
+    'Read 12 books (mix of technical + non-technical)',
+    'Mentor at least 2 engineers this year'
+  ],
+  visibility: [
+    'Write 6 technical essays / blog posts',
+    'Give 2 internal talks or external presentations',
+    'Grow professional network with intention',
+    'Contribute to one open-source project or community'
+  ]
+};
+
+// ---------- State ----------
+let currentDate = new Date();
+let currentWeekAnchor = new Date();   // Monday of current week
+let currentMonth = new Date();
+let editingBlockId = null;
+
+// ---------- Date helpers ----------
+function pad(n) { return String(n).padStart(2, '0'); }
+function dateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function weekKey(d) {
+  const m = mondayOf(d);
+  return `${m.getFullYear()}-W${pad(getISOWeek(m))}`;
+}
+function monthKey(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function yearKey(d) { return `${d.getFullYear()}`; }
+function mondayOf(d) {
+  const x = new Date(d);
+  const day = (x.getDay() + 6) % 7; // 0 = Monday
+  x.setDate(x.getDate() - day);
+  x.setHours(0,0,0,0);
+  return x;
+}
+function getISOWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = (t.getUTCDay() + 6) % 7;
+  t.setUTCDate(t.getUTCDate() - dayNum + 3);
+  const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((t - first) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
+}
+function ordinal(n) {
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+function niceDate(d) {
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}`;
+}
+function isWeekend(d) { return d.getDay() === 0 || d.getDay() === 6; }
+function sameDay(a, b) { return dateKey(a) === dateKey(b); }
+function hhmmToMin(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+function minToH(m) { return (m/60); }
+
+// ---------- Data ops: day ----------
+async function getOrCreateDay(d) {
+  const k = dateKey(d);
+  let data = await dbGet('days', k);
+  if (!data) {
+    const tpl = isWeekend(d) ? await getTemplate('weekend') : await getTemplate('weekday');
+    data = {
+      date: k,
+      blocks: tpl.map((b, i) => ({ id: crypto.randomUUID(), ...b, done: false })),
+      intention: '',
+      createdAt: Date.now()
+    };
+    await dbPut('days', k, data);
+    await syncDayToFolder(k, data);
+  }
+  return data;
+}
+async function saveDay(d, data) {
+  const k = dateKey(d);
+  data.updatedAt = Date.now();
+  await dbPut('days', k, data);
+  await syncDayToFolder(k, data);
+}
+
+async function getTemplate(kind) {
+  const t = await dbGet('templates', kind);
+  if (t) return t;
+  return kind === 'weekday' ? DEFAULT_WEEKDAY : DEFAULT_WEEKEND;
+}
+async function setTemplate(kind, blocks) {
+  await dbPut('templates', kind, blocks);
+}
+
+// ---------- Rendering: day ----------
+async function renderDay() {
+  const data = await getOrCreateDay(currentDate);
+  const isToday = sameDay(currentDate, new Date());
+  document.getElementById('dayTitle').innerHTML =
+    (isToday ? 'Today' : niceDate(currentDate).split(',')[0]) + ' <span class="date">' + niceDate(currentDate).split(',').slice(1).join(',').trim() + '.</span>';
+  document.getElementById('daySubtitle').textContent =
+    (isWeekend(currentDate) ? 'Weekend rhythm' : 'Weekday rhythm') + ' · ' + data.blocks.length + ' blocks';
+
+  // Sort blocks by start time
+  data.blocks.sort((a,b) => hhmmToMin(a.start) - hhmmToMin(b.start));
+
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+
+  const now = new Date();
+  const nowMin = now.getHours()*60 + now.getMinutes();
+
+  data.blocks.forEach(b => {
+    const startMin = hhmmToMin(b.start);
+    const endMin = hhmmToMin(b.end);
+    const isNow = isToday && nowMin >= startMin && nowMin < endMin;
+    const dur = endMin - startMin;
+    const h = Math.floor(dur/60), m = dur%60;
+    const durStr = h ? (h + 'h' + (m ? ' ' + m + 'm' : '')) : (m + 'm');
+
+    const el = document.createElement('div');
+    el.className = 'block' + (isNow ? ' now' : '') + (b.done ? ' done' : '');
+    el.innerHTML = `
+      <div class="block-time">${b.start}–${b.end}<span class="dur">${durStr}</span></div>
+      <div class="block-body">
+        <div class="label"><input type="text" value="${escapeAttr(b.label)}" data-field="label" /></div>
+        <div class="tagline"><input type="text" value="${escapeAttr(b.note||'')}" data-field="note" placeholder="add a note..." /></div>
+        <div class="block-tags"><span class="tag ${b.cat}">${b.cat}</span></div>
+      </div>
+      <div class="block-actions">
+        <button class="block-del" title="Delete" data-act="del">×</button>
+      </div>
+      <button class="block-check ${b.done ? 'checked' : ''}" data-act="check" title="Mark done" style="align-self: center; grid-column: 3; grid-row: 1;"></button>
+    `;
+    // Re-wire positioning so check is visible without hover
+    el.querySelector('.block-check').style.opacity = '1';
+    el.querySelector('.block-check').style.marginLeft = '8px';
+
+    el.querySelector('[data-act="check"]').addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      b.done = !b.done;
+      await saveDay(currentDate, data);
+      renderDay();
+    });
+    el.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      if (!confirm('Delete this block?')) return;
+      data.blocks = data.blocks.filter(x => x.id !== b.id);
+      await saveDay(currentDate, data);
+      renderDay();
+    });
+    el.querySelectorAll('input[data-field]').forEach(inp => {
+      inp.addEventListener('change', async () => {
+        b[inp.dataset.field] = inp.value;
+        await saveDay(currentDate, data);
+      });
+    });
+    tl.appendChild(el);
+  });
+
+  // Sidebar stats
+  const done = data.blocks.filter(x => x.done).length;
+  const pct = data.blocks.length ? Math.round(done / data.blocks.length * 100) : 0;
+  document.getElementById('statComplete').textContent = pct + '%';
+  document.getElementById('statBar').style.width = pct + '%';
+
+  const hours = { health: 0, peace: 0, work: 0, growth: 0, family: 0, self: 0 };
+  data.blocks.forEach(b => { hours[b.cat] = (hours[b.cat]||0) + (hhmmToMin(b.end) - hhmmToMin(b.start))/60; });
+  document.getElementById('statHealth').textContent = (hours.health + hours.peace).toFixed(1) + 'h';
+  document.getElementById('statDeep').textContent = hours.work.toFixed(1) + 'h';
+  document.getElementById('statGrowth').textContent = hours.growth.toFixed(1) + 'h';
+  document.getElementById('statSelf').textContent = (hours.self + hours.family).toFixed(1) + 'h';
+
+  document.getElementById('intentionText').value = data.intention || '';
+}
+
+function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;'); }
+
+async function saveIntention() {
+  const data = await getOrCreateDay(currentDate);
+  data.intention = document.getElementById('intentionText').value;
+  await saveDay(currentDate, data);
+}
+
+function shiftDay(delta) {
+  currentDate = new Date(currentDate.getTime());
+  currentDate.setDate(currentDate.getDate() + delta);
+  renderDay();
+  updateHeader();
+}
+function goToday() { currentDate = new Date(); renderDay(); updateHeader(); }
+
+// ---------- Week ----------
+async function renderWeek() {
+  const mon = mondayOf(currentWeekAnchor);
+  document.getElementById('weekTitle').innerHTML = 'Week ' + getISOWeek(mon) + ' <span class="date">of ' + mon.getFullYear() + '.</span>';
+  document.getElementById('weekSubtitle').textContent = 'Week of ' + niceDate(mon);
+
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = '';
+  const today = new Date();
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + i);
+    const data = await getOrCreateDay(d);
+    const isTd = sameDay(d, today);
+    const cell = document.createElement('div');
+    cell.className = 'week-day' + (isTd ? ' today' : '') + (isWeekend(d) ? ' weekend' : '');
+    const anchors = data.blocks.filter(b => ['growth','health','family'].includes(b.cat)).slice(0, 3);
+    cell.innerHTML = `
+      <div class="week-day-head">
+        <span class="week-day-name">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</span>
+        <span class="week-day-date">${d.getDate()}</span>
+      </div>
+      ${anchors.map(a => `
+        <div class="week-anchor">
+          <span class="anchor-tag">${a.start}</span>
+          ${a.label.length > 30 ? a.label.slice(0, 30) + '…' : a.label}
+        </div>`).join('')}
+    `;
+    cell.addEventListener('click', () => {
+      currentDate = d;
+      switchTab('day');
+    });
+    grid.appendChild(cell);
+  }
+
+  // Weekly goals
+  const wk = weekKey(mon);
+  let weekData = await dbGet('weeks', wk);
+  if (!weekData) {
+    weekData = { key: wk, goals: DEFAULT_WEEKLY_GOALS.map(g => ({ id: crypto.randomUUID(), text: g, done: false })) };
+    await dbPut('weeks', wk, weekData);
+  }
+  renderGoals('weekGoals', weekData.goals, async () => await dbPut('weeks', wk, weekData));
+}
+
+function shiftWeek(delta) {
+  currentWeekAnchor = new Date(currentWeekAnchor);
+  currentWeekAnchor.setDate(currentWeekAnchor.getDate() + delta*7);
+  renderWeek();
+}
+function goThisWeek() { currentWeekAnchor = new Date(); renderWeek(); }
+
+// ---------- Month ----------
+async function renderMonth() {
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('monthTitle').innerHTML = MONTHS[m] + ' <span class="date">' + y + '.</span>';
+
+  const first = new Date(y, m, 1);
+  const last = new Date(y, m+1, 0);
+  const start = mondayOf(first);
+
+  const grid = document.getElementById('monthGrid');
+  grid.innerHTML = '';
+  const today = new Date();
+  const totalCells = Math.ceil((last.getDate() + ((first.getDay() + 6) % 7)) / 7) * 7;
+  const daysData = await dbAll('days');
+
+  for (let i = 0; i < totalCells; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const other = d.getMonth() !== m;
+    const isTd = sameDay(d, today);
+    const cell = document.createElement('div');
+    cell.className = 'month-cell' + (other ? ' other' : '') + (isTd ? ' today' : '');
+    const dk = dateKey(d);
+    const data = daysData[dk];
+    const doneCount = data ? data.blocks.filter(b => b.done).length : 0;
+    cell.innerHTML = `
+      <div class="month-cell-num">${d.getDate()}</div>
+      ${doneCount > 0 ? '<div class="month-cell-dot">' + Array.from({length: Math.min(doneCount, 5)}).map(() => '<span></span>').join('') + '</div>' : ''}
+    `;
+    cell.addEventListener('click', () => { currentDate = d; switchTab('day'); });
+    grid.appendChild(cell);
+  }
+
+  // Month goals
+  const mk = monthKey(currentMonth);
+  let mData = await dbGet('months', mk);
+  if (!mData) {
+    mData = { key: mk, theme: '', goals: DEFAULT_MONTHLY_GOALS.map(g => ({ id: crypto.randomUUID(), text: g, done: false })) };
+    await dbPut('months', mk, mData);
+  }
+  document.getElementById('monthTheme').value = mData.theme || '';
+  renderGoals('monthGoals', mData.goals, async () => await dbPut('months', mk, mData));
+  window._monthData = mData;
+}
+function shiftMonth(delta) {
+  currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth()+delta, 1);
+  renderMonth();
+}
+function goThisMonth() { currentMonth = new Date(); renderMonth(); }
+async function saveMonthTheme() {
+  if (!window._monthData) return;
+  window._monthData.theme = document.getElementById('monthTheme').value;
+  await dbPut('months', window._monthData.key, window._monthData);
+}
+
+// ---------- Year ----------
+async function renderYear() {
+  const y = currentDate.getFullYear();
+  document.getElementById('yearTitle').innerHTML = y + '<span class="date">.</span>';
+  const yk = String(y);
+  let yData = await dbGet('years', yk);
+  if (!yData) {
+    yData = {
+      key: yk,
+      theme: DEFAULT_YEAR.theme,
+      health: DEFAULT_YEAR.health.map(g => ({ id: crypto.randomUUID(), text: g, done: false })),
+      balance: DEFAULT_YEAR.balance.map(g => ({ id: crypto.randomUUID(), text: g, done: false })),
+      growth: DEFAULT_YEAR.growth.map(g => ({ id: crypto.randomUUID(), text: g, done: false })),
+      visibility: DEFAULT_YEAR.visibility.map(g => ({ id: crypto.randomUUID(), text: g, done: false }))
+    };
+    await dbPut('years', yk, yData);
+  }
+  document.getElementById('yearTheme').value = yData.theme || '';
+  renderGoals('yearHealthGoals', yData.health, async () => await dbPut('years', yk, yData));
+  renderGoals('yearBalanceGoals', yData.balance, async () => await dbPut('years', yk, yData));
+  renderGoals('yearGrowthGoals', yData.growth, async () => await dbPut('years', yk, yData));
+  renderGoals('yearVisibilityGoals', yData.visibility, async () => await dbPut('years', yk, yData));
+  window._yearData = yData;
+}
+async function saveYearTheme() {
+  if (!window._yearData) return;
+  window._yearData.theme = document.getElementById('yearTheme').value;
+  await dbPut('years', window._yearData.key, window._yearData);
+}
+
+// ---------- Goals renderer ----------
+function renderGoals(containerId, goals, save) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  goals.forEach(g => {
+    const el = document.createElement('div');
+    el.className = 'goal-item' + (g.done ? ' done' : '');
+    el.innerHTML = `
+      <button class="block-check ${g.done ? 'checked' : ''}" data-act="check"></button>
+      <div class="goal-label"><input type="text" value="${escapeAttr(g.text)}" data-field="text" /></div>
+      <button class="block-del" data-act="del">×</button>
+    `;
+    el.querySelector('[data-act="check"]').addEventListener('click', async () => {
+      g.done = !g.done; await save(); renderGoalsInline(el, g);
+    });
+    el.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      const i = goals.indexOf(g); if (i >= 0) goals.splice(i,1); await save(); renderGoals(containerId, goals, save);
+    });
+    el.querySelector('input').addEventListener('change', async (e) => {
+      g.text = e.target.value; await save();
+    });
+    c.appendChild(el);
+  });
+}
+function renderGoalsInline(el, g) {
+  el.classList.toggle('done', g.done);
+  el.querySelector('.block-check').classList.toggle('checked', g.done);
+}
+
+async function addGoal(scope) {
+  if (scope === 'week') {
+    const wk = weekKey(currentWeekAnchor);
+    const wData = await dbGet('weeks', wk);
+    wData.goals.push({ id: crypto.randomUUID(), text: 'New intention…', done: false });
+    await dbPut('weeks', wk, wData);
+    renderWeek();
+  } else if (scope === 'month') {
+    const mk = monthKey(currentMonth);
+    const mData = await dbGet('months', mk);
+    mData.goals.push({ id: crypto.randomUUID(), text: 'New intention…', done: false });
+    await dbPut('months', mk, mData);
+    renderMonth();
+  } else if (scope.startsWith('year-')) {
+    const which = scope.replace('year-', '');
+    const yk = String(currentDate.getFullYear());
+    const yData = await dbGet('years', yk);
+    yData[which].push({ id: crypto.randomUUID(), text: 'New intention…', done: false });
+    await dbPut('years', yk, yData);
+    renderYear();
+  }
+}
+
+// ---------- Block modal ----------
+function openAddModal(block = null) {
+  editingBlockId = block ? block.id : null;
+  document.getElementById('modalTitle').textContent = block ? 'Edit time block' : 'Add time block';
+  document.getElementById('blockStart').value = block ? block.start : '06:00';
+  document.getElementById('blockEnd').value = block ? block.end : '06:30';
+  document.getElementById('blockLabel').value = block ? block.label : '';
+  document.getElementById('blockNote').value = block ? (block.note||'') : '';
+  document.getElementById('blockCategory').value = block ? block.cat : 'health';
+  document.getElementById('blockModal').classList.add('active');
+}
+function closeModal() { document.getElementById('blockModal').classList.remove('active'); editingBlockId = null; }
+async function saveBlock() {
+  const label = document.getElementById('blockLabel').value.trim();
+  if (!label) { toast('Give it a name.'); return; }
+  const data = await getOrCreateDay(currentDate);
+  const blk = {
+    id: editingBlockId || crypto.randomUUID(),
+    start: document.getElementById('blockStart').value,
+    end: document.getElementById('blockEnd').value,
+    label,
+    note: document.getElementById('blockNote').value.trim(),
+    cat: document.getElementById('blockCategory').value,
+    done: false
+  };
+  if (editingBlockId) {
+    const i = data.blocks.findIndex(b => b.id === editingBlockId);
+    if (i >= 0) data.blocks[i] = { ...data.blocks[i], ...blk };
+  } else {
+    data.blocks.push(blk);
+  }
+  await saveDay(currentDate, data);
+  closeModal();
+  renderDay();
+}
+
+// ---------- Settings actions ----------
+
+// Timestamp helper — produces filename-safe ISO (2026-04-18T18-30-45)
+function fileTimestamp(d = new Date()) {
+  return d.toISOString().replace(/\.\d+Z$/, '').replace(/:/g, '-');
+}
+
+// Trigger a JSON file download
+function downloadJSON(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+async function buildFullExport() {
+  return {
+    version: 1,
+    scope: 'all',
+    exportedAt: new Date().toISOString(),
+    days: await dbAll('days'),
+    weeks: await dbAll('weeks'),
+    months: await dbAll('months'),
+    years: await dbAll('years'),
+    meta: await dbAll('meta'),
+    templates: await dbAll('templates')
+  };
+}
+
+// Scoped export — scope is 'day' | 'week' | 'month' | 'year' | 'all'
+// exportScope — optional targetDate lets you export any arbitrary day/week/month/year
+// without navigating the views first.
+async function exportScope(scope, targetDate) {
+  const ts = fileTimestamp();
+  let filename, payload;
+
+  if (scope === 'day') {
+    const d = targetDate || currentDate;
+    const k = dateKey(d);
+    const data = await getOrCreateDay(d);
+    payload = {
+      version: 1, scope: 'day', dateKey: k,
+      exportedAt: new Date().toISOString(),
+      day: data
+    };
+    filename = `atlas-day-${k}_${ts}.json`;
+  }
+  else if (scope === 'week') {
+    const base = targetDate || currentWeekAnchor;
+    const mon = mondayOf(base);
+    const wk = weekKey(mon);
+    const daysInWeek = {};
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      const k = dateKey(d);
+      const data = await dbGet('days', k);
+      if (data) daysInWeek[k] = data;
+    }
+    const weekRec = await dbGet('weeks', wk);
+    payload = {
+      version: 1, scope: 'week', weekKey: wk,
+      weekStart: dateKey(mon),
+      exportedAt: new Date().toISOString(),
+      week: weekRec || null,
+      days: daysInWeek
+    };
+    filename = `atlas-week-${wk}_${ts}.json`;
+  }
+  else if (scope === 'month') {
+    const d = targetDate || currentMonth;
+    const mk = monthKey(d);
+    const y = d.getFullYear(), m = d.getMonth();
+    const daysInMonth = {};
+    const last = new Date(y, m + 1, 0).getDate();
+    for (let day = 1; day <= last; day++) {
+      const dd = new Date(y, m, day);
+      const k = dateKey(dd);
+      const data = await dbGet('days', k);
+      if (data) daysInMonth[k] = data;
+    }
+    // Include weeks that overlap with this month
+    const allWeeks = await dbAll('weeks');
+    const relevantWeeks = {};
+    const monthStart = new Date(y, m, 1);
+    const monthEnd = new Date(y, m + 1, 0);
+    for (const [k, v] of Object.entries(allWeeks)) {
+      // v might have a weekStart or be reconstructible; fall back to year-prefix match
+      if (typeof k === 'string' && k.startsWith(String(y))) relevantWeeks[k] = v;
+    }
+    const monthRec = await dbGet('months', mk);
+    payload = {
+      version: 1, scope: 'month', monthKey: mk,
+      exportedAt: new Date().toISOString(),
+      month: monthRec || null,
+      weeks: relevantWeeks,
+      days: daysInMonth
+    };
+    filename = `atlas-month-${mk}_${ts}.json`;
+  }
+  else if (scope === 'year') {
+    const yk = String(targetDate ? targetDate.getFullYear() : currentDate.getFullYear());
+    const allDays = await dbAll('days');
+    const allWeeks = await dbAll('weeks');
+    const allMonths = await dbAll('months');
+    const yearDays = {}, yearWeeks = {}, yearMonths = {};
+    for (const [k, v] of Object.entries(allDays)) if (k.startsWith(yk + '-')) yearDays[k] = v;
+    for (const [k, v] of Object.entries(allWeeks)) if (k.startsWith(yk + '-W')) yearWeeks[k] = v;
+    for (const [k, v] of Object.entries(allMonths)) if (k.startsWith(yk + '-')) yearMonths[k] = v;
+    const yearRec = await dbGet('years', yk);
+    payload = {
+      version: 1, scope: 'year', yearKey: yk,
+      exportedAt: new Date().toISOString(),
+      year: yearRec || null,
+      months: yearMonths,
+      weeks: yearWeeks,
+      days: yearDays
+    };
+    filename = `atlas-year-${yk}_${ts}.json`;
+  }
+  else if (scope === 'all') {
+    payload = await buildFullExport();
+    filename = `atlas-backup-all_${ts}.json`;
+  }
+  else {
+    toast('Unknown scope.'); return;
+  }
+
+  downloadJSON(filename, payload);
+  toast(`Exported ${scope}.`);
+}
+
+// Read value from the scope picker and export accordingly
+async function exportScopeFromPicker(scope) {
+  let targetDate;
+  try {
+    if (scope === 'day') {
+      const v = document.getElementById('exportDayPicker').value;   // YYYY-MM-DD
+      if (!v) { toast('Pick a date first.'); return; }
+      targetDate = new Date(v + 'T00:00:00');
+    }
+    else if (scope === 'week') {
+      const v = document.getElementById('exportWeekPicker').value;  // YYYY-Www
+      if (!v) { toast('Pick a week first.'); return; }
+      targetDate = isoWeekToDate(v);
+    }
+    else if (scope === 'month') {
+      const v = document.getElementById('exportMonthPicker').value; // YYYY-MM
+      if (!v) { toast('Pick a month first.'); return; }
+      const [y, m] = v.split('-').map(Number);
+      targetDate = new Date(y, m - 1, 1);
+    }
+    else if (scope === 'year') {
+      const v = document.getElementById('exportYearPicker').value;  // number
+      if (!v) { toast('Pick a year first.'); return; }
+      targetDate = new Date(Number(v), 0, 1);
+    }
+    if (isNaN(targetDate.getTime())) throw new Error('Invalid date');
+  } catch (e) {
+    toast('Could not parse your selection.'); return;
+  }
+  await exportScope(scope, targetDate);
+}
+
+// Convert ISO week string (YYYY-Www) to a Date that falls in that week (Monday)
+function isoWeekToDate(str) {
+  const [y, w] = str.split('-W').map(Number);
+  const simple = new Date(y, 0, 1 + (w - 1) * 7);
+  const dow = simple.getDay();
+  const isoMon = simple;
+  const offset = (dow <= 4 ? 1 : 8) - dow;
+  isoMon.setDate(simple.getDate() + offset);
+  return isoMon;
+}
+
+// ---------- Selective import flow ----------
+let _pendingImport = null; // holds parsed file + selected keys
+
+function openImportPicker() {
+  document.getElementById('importFile').click();
+}
+
+async function handleImportFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); }
+  catch { toast('Invalid JSON file.'); return; }
+
+  const scope = parsed.scope || (parsed.days && parsed.weeks && parsed.months && parsed.years ? 'all' : null);
+  if (!scope) { toast('Could not detect file scope.'); return; }
+
+  // Flatten file contents into selectable items, grouped by store
+  const groups = buildImportGroups(parsed, scope);
+  if (groups.length === 0) { toast('File is empty.'); return; }
+
+  _pendingImport = { parsed, scope, groups, file: file.name };
+  renderImportModal();
+  document.getElementById('importModal').classList.add('active');
+}
+
+// Build grouped items from parsed file. Check against current DB for overwrite warnings.
+async function buildImportGroupsAsync(parsed, scope) {
+  const groups = [];
+  const existingDays   = await dbAll('days');
+  const existingWeeks  = await dbAll('weeks');
+  const existingMonths = await dbAll('months');
+  const existingYears  = await dbAll('years');
+  const pushGroup = (label, store, entries, existing) => {
+    if (!entries || Object.keys(entries).length === 0) return;
+    const items = Object.entries(entries).map(([k, v]) => ({
+      store, key: k, value: v,
+      exists: !!existing[k],
+      label: describeKey(store, k, v)
+    })).sort((a, b) => a.key.localeCompare(b.key));
+    groups.push({ label, store, items });
+  };
+
+  if (scope === 'day' && parsed.day) {
+    pushGroup('Day', 'days', { [parsed.day.date || parsed.dateKey]: parsed.day }, existingDays);
+  } else if (scope === 'week') {
+    if (parsed.week) pushGroup('Week record', 'weeks', { [parsed.week.key || parsed.weekKey]: parsed.week }, existingWeeks);
+    if (parsed.days) pushGroup('Days in this week', 'days', parsed.days, existingDays);
+  } else if (scope === 'month') {
+    if (parsed.month) pushGroup('Month record', 'months', { [parsed.month.key || parsed.monthKey]: parsed.month }, existingMonths);
+    if (parsed.weeks) pushGroup('Weeks', 'weeks', parsed.weeks, existingWeeks);
+    if (parsed.days) pushGroup('Days', 'days', parsed.days, existingDays);
+  } else if (scope === 'year') {
+    if (parsed.year) pushGroup('Year record', 'years', { [parsed.year.key || parsed.yearKey]: parsed.year }, existingYears);
+    if (parsed.months) pushGroup('Months', 'months', parsed.months, existingMonths);
+    if (parsed.weeks) pushGroup('Weeks', 'weeks', parsed.weeks, existingWeeks);
+    if (parsed.days) pushGroup('Days', 'days', parsed.days, existingDays);
+  } else if (scope === 'all') {
+    if (parsed.years) pushGroup('Years', 'years', parsed.years, existingYears);
+    if (parsed.months) pushGroup('Months', 'months', parsed.months, existingMonths);
+    if (parsed.weeks) pushGroup('Weeks', 'weeks', parsed.weeks, existingWeeks);
+    if (parsed.days) pushGroup('Days', 'days', parsed.days, existingDays);
+    if (parsed.templates) pushGroup('Templates', 'templates', parsed.templates, {});
+    if (parsed.meta) pushGroup('Settings / meta', 'meta', parsed.meta, {});
+  }
+  return groups;
+}
+
+// Synchronous wrapper that caches async result (used by handleImportFile)
+function buildImportGroups(parsed, scope) {
+  // We need async; schedule and render once ready
+  buildImportGroupsAsync(parsed, scope).then(groups => {
+    if (_pendingImport) { _pendingImport.groups = groups; renderImportModal(); }
+  });
+  return []; // initial placeholder; rendered once promise resolves
+}
+
+function describeKey(store, key, value) {
+  if (store === 'days') {
+    try {
+      const d = new Date(key + 'T00:00:00');
+      const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      return `${DAYS[d.getDay()]} · ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${(value && value.blocks && value.blocks.length) || 0} blocks`;
+    } catch { return key; }
+  }
+  if (store === 'weeks') return 'ISO week · ' + ((value && value.goals && value.goals.length) || 0) + ' intentions';
+  if (store === 'months') return 'Month · ' + ((value && value.goals && value.goals.length) || 0) + ' intentions';
+  if (store === 'years') return 'Year · theme + 4 pillars';
+  if (store === 'templates') return 'Template · ' + ((Array.isArray(value) && value.length) || 0) + ' blocks';
+  if (store === 'meta') return 'Preference';
+  return '';
+}
+
+function renderImportModal() {
+  if (!_pendingImport) return;
+  const { parsed, scope, file, groups } = _pendingImport;
+  const total = groups.reduce((a, g) => a + g.items.length, 0);
+  const existing = groups.reduce((a, g) => a + g.items.filter(i => i.exists).length, 0);
+
+  document.getElementById('importSummary').innerHTML = `
+    <div><strong>File:</strong> <span class="mono">${escapeAttr(file)}</span></div>
+    <div><strong>Scope:</strong> ${scope}${parsed.exportedAt ? ` · exported <span class="mono">${parsed.exportedAt.slice(0,16).replace('T',' ')}</span>` : ''}</div>
+    <div><strong>Contents:</strong> ${total} item${total===1?'':'s'} · ${existing} would overwrite existing</div>
+  `;
+
+  const list = document.getElementById('importItemList');
+  if (groups.length === 0) {
+    list.innerHTML = '<div style="padding: 24px; text-align: center; color: var(--ink-3); font-style: italic;">Loading…</div>';
+    return;
+  }
+
+  list.innerHTML = '<div class="import-select-row"><button onclick="selectImport(\'all\')">Select all</button><button onclick="selectImport(\'none\')">Select none</button><button onclick="selectImport(\'new\')">New only</button><button onclick="selectImport(\'overwrites\')">Existing only</button></div>' +
+    groups.map((g, gi) => `
+      <div class="import-section-head">${g.label} (${g.items.length})</div>
+      ${g.items.map((it, ii) => `
+        <label class="import-item">
+          <input type="checkbox" data-g="${gi}" data-i="${ii}" ${it.exists ? '' : 'checked'}>
+          <span class="item-key">${escapeAttr(it.key)}</span>
+          <span class="item-label">${escapeAttr(it.label)}</span>
+          ${it.exists ? '<span class="item-exists">overwrites</span>' : ''}
+        </label>
+      `).join('')}
+    `).join('');
+}
+
+function selectImport(mode) {
+  if (!_pendingImport) return;
+  const boxes = document.querySelectorAll('#importItemList input[type="checkbox"]');
+  boxes.forEach(b => {
+    const g = _pendingImport.groups[+b.dataset.g];
+    const it = g && g.items[+b.dataset.i];
+    if (!it) return;
+    if (mode === 'all') b.checked = true;
+    else if (mode === 'none') b.checked = false;
+    else if (mode === 'new') b.checked = !it.exists;
+    else if (mode === 'overwrites') b.checked = !!it.exists;
+  });
+}
+
+async function confirmImport() {
+  if (!_pendingImport) return;
+  const boxes = document.querySelectorAll('#importItemList input[type="checkbox"]:checked');
+  if (boxes.length === 0) { toast('Nothing selected.'); return; }
+
+  const counts = {};
+  for (const b of boxes) {
+    const g = _pendingImport.groups[+b.dataset.g];
+    const it = g.items[+b.dataset.i];
+    if (!it) continue;
+    await dbPut(it.store, it.key, it.value);
+    counts[it.store] = (counts[it.store] || 0) + 1;
+    // Live sync to linked folder if this is a day
+    if (it.store === 'days') await syncDayToFolder(it.key, it.value);
+  }
+
+  const summary = Object.entries(counts).map(([s, n]) => `${n} ${s}`).join(', ');
+  closeImportModal();
+  toast(`Imported ${summary}. Refreshing…`);
+  setTimeout(() => location.reload(), 800);
+}
+
+function closeImportModal() {
+  document.getElementById('importModal').classList.remove('active');
+  _pendingImport = null;
+}
+
+// Legacy alias — in case anything else still calls importAll
+async function importAll(event) { return handleImportFile(event); }
+
+// Update scope meta labels and picker defaults in Settings view
+async function updateExportMeta() {
+  const dayEl = document.getElementById('exportDayMeta');
+  const weekEl = document.getElementById('exportWeekMeta');
+  const monthEl = document.getElementById('exportMonthMeta');
+  const yearEl = document.getElementById('exportYearMeta');
+  if (!dayEl) return;
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  // Initialize picker defaults to current selections
+  const dayPicker = document.getElementById('exportDayPicker');
+  const weekPicker = document.getElementById('exportWeekPicker');
+  const monthPicker = document.getElementById('exportMonthPicker');
+  const yearPicker = document.getElementById('exportYearPicker');
+  if (dayPicker && !dayPicker.value) dayPicker.value = dateKey(currentDate);
+  if (weekPicker && !weekPicker.value) {
+    const mon = mondayOf(currentWeekAnchor);
+    weekPicker.value = mon.getFullYear() + '-W' + pad(getISOWeek(mon));
+  }
+  if (monthPicker && !monthPicker.value) {
+    monthPicker.value = currentMonth.getFullYear() + '-' + pad(currentMonth.getMonth() + 1);
+  }
+  if (yearPicker && !yearPicker.value) yearPicker.value = currentDate.getFullYear();
+
+  // Meta labels reflect picker values (fall back to current context)
+  const dayVal = dayPicker && dayPicker.value;
+  if (dayVal) {
+    const d = new Date(dayVal + 'T00:00:00');
+    dayEl.textContent = niceDate(d);
+  } else { dayEl.textContent = niceDate(currentDate); }
+
+  const wkVal = weekPicker && weekPicker.value;
+  if (wkVal) {
+    const [yy, ww] = wkVal.split('-W').map(Number);
+    const d = isoWeekToDate(wkVal);
+    weekEl.textContent = 'Week ' + ww + ' · ' + MONTHS[d.getMonth()] + ' ' + yy;
+  }
+
+  const mVal = monthPicker && monthPicker.value;
+  if (mVal) {
+    const [yy, mm] = mVal.split('-').map(Number);
+    monthEl.textContent = MONTHS[mm - 1] + ' ' + yy;
+  }
+
+  const yVal = yearPicker && yearPicker.value;
+  if (yVal) yearEl.textContent = String(yVal);
+
+  // Update meta when pickers change
+  [dayPicker, weekPicker, monthPicker, yearPicker].forEach(p => {
+    if (p && !p._metaBound) {
+      p._metaBound = true;
+      p.addEventListener('change', updateExportMeta);
+    }
+  });
+}
+
+async function resetAll() {
+  if (!confirm('This will delete ALL your local data. Export first if you want a backup. Continue?')) return;
+  for (const s of STORES) await dbClear(s);
+  toast('Reset. Refreshing…');
+  setTimeout(() => location.reload(), 600);
+}
+async function editTemplate(kind) {
+  const tpl = await getTemplate(kind);
+  const json = prompt(`Edit ${kind} template (JSON). Be careful.`, JSON.stringify(tpl, null, 2));
+  if (!json) return;
+  try {
+    const parsed = JSON.parse(json);
+    await setTemplate(kind, parsed);
+    toast('Template saved.');
+  } catch { toast('Invalid JSON.'); }
+}
+async function applyTemplateToToday() {
+  if (!confirm('Replace today with the template? Your current blocks will be lost.')) return;
+  const tpl = isWeekend(currentDate) ? await getTemplate('weekend') : await getTemplate('weekday');
+  const data = {
+    date: dateKey(currentDate),
+    blocks: tpl.map(b => ({ id: crypto.randomUUID(), ...b, done: false })),
+    intention: '',
+    createdAt: Date.now()
+  };
+  await saveDay(currentDate, data);
+  renderDay();
+  toast('Template applied.');
+}
+
+// ---------- Tabs ----------
+function switchTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if (name === 'day') renderDay();
+  if (name === 'week') renderWeek();
+  if (name === 'month') renderMonth();
+  if (name === 'year') renderYear();
+  if (name === 'settings') updateExportMeta();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+// ---------- Header ----------
+function updateHeader() {
+  const d = new Date();
+  document.getElementById('todayDate').textContent = niceDate(d).toUpperCase();
+  document.getElementById('weekNum').textContent = 'WK ' + getISOWeek(d) + ' · ' + d.getFullYear();
+}
+
+// ---------- Theme ----------
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+}
+async function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try {
+    if (db) await dbPut('meta', 'theme', next);
+    else localStorage.setItem('atlas-theme', next);
+  } catch { try { localStorage.setItem('atlas-theme', next); } catch {} }
+}
+function initTheme() {
+  // Try localStorage first (synchronous, avoids flash before DB opens)
+  let stored = null;
+  try { stored = localStorage.getItem('atlas-theme'); } catch {}
+  if (stored === 'dark' || stored === 'light') {
+    applyTheme(stored);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme('dark');
+  } else {
+    applyTheme('light');
+  }
+}
+async function restoreThemeFromDB() {
+  try {
+    const t = await dbGet('meta', 'theme');
+    if (t === 'dark' || t === 'light') {
+      applyTheme(t);
+      try { localStorage.setItem('atlas-theme', t); } catch {}
+    }
+  } catch {}
+}
+initTheme();
+
+// ---------- Toast ----------
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ---------- Boot ----------
+(async function init() {
+  await openDB();
+  await restoreThemeFromDB();
+  updateHeader();
+  const folderName = await dbGet('meta', 'rootFolderName');
+  if (folderName) document.getElementById('folderStatus').textContent = 'Previously linked: ' + folderName + ' (re-link on each session)';
+  await renderDay();
+  // Keep the "now" highlight fresh
+  setInterval(() => { if (document.getElementById('view-day').classList.contains('active')) renderDay(); }, 60000);
+})();
+</script>
+</body>
+</html>
